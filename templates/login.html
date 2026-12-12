@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录 · 面试智答</title>
+    <style>
+        :root {
+            --navy-950: #081726;
+            --navy-900: #0c2036;
+            --navy-800: #12304f;
+            --gold: #b08d57;
+            --gold-light: #e6d5b6;
+            --line: #e4e9f1;
+            --surface: #ffffff;
+            --canvas: #f4f6f9;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            font-family: "Inter", "PingFang SC", "Microsoft YaHei", sans-serif;
+            background: 
+                radial-gradient(1000px 500px at 50% -10%, #ffffff 0%, rgba(255, 255, 255, 0) 60%),
+                var(--canvas);
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 400px;
+            padding: 40px;
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            box-shadow: 0 14px 40px -18px rgba(15, 28, 46, 0.22);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, var(--navy-800), var(--gold) 58%, var(--gold-light));
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .header h2 {
+            margin: 0 0 8px;
+            color: var(--navy-950);
+            font-size: 24px;
+            letter-spacing: 0.05em;
+        }
+
+        .header p {
+            margin: 0;
+            color: #6b7a8f;
+            font-size: 13px;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        .error-msg {
+            padding: 10px;
+            margin-bottom: 20px;
+            background: #fdf2f2;
+            color: #d32f2f;
+            border: 1px solid #fad2d2;
+            border-radius: 8px;
+            font-size: 13px;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--navy-900);
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid #d5dce7;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        .form-group input:focus {
+            border-color: var(--navy-800);
+            box-shadow: 0 0 0 3px rgba(18, 48, 79, 0.1);
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 14px;
+            margin-top: 10px;
+            border: none;
+            border-radius: 8px;
+            background: linear-gradient(180deg, var(--navy-800), var(--navy-900));
+            color: #fff;
+            font-size: 15px;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            cursor: pointer;
+            transition: filter 0.2s ease;
+        }
+
+        .submit-btn:hover {
+            filter: brightness(1.1);
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: #6b7a8f;
+            font-size: 13px;
+            text-decoration: none;
+        }
+
+        .back-link:hover {
+            color: var(--navy-800);
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+<div class="login-card">
+    <div class="header">
+        <h2>面试智答</h2>
+        <p>AI Interview Coach</p>
+    </div>
+
+    {% if error %}
+    <div class="error-msg">
+        {{ error }}
+    </div>
+    {% endif %}
+
+    <form method="post" action="{{ url_for('login') }}">
+        <input type="hidden" name="next" value="{{ next }}">
+
+        <div class="form-group">
+            <label for="username">用户名</label>
+            <input type="text" id="username" name="username" required autocomplete="username" placeholder="请输入用户名">
+        </div>
+
+        <div class="form-group">
+            <label for="password">密码</label>
+            <input type="password" id="password" name="password" required autocomplete="current-password" placeholder="请输入密码">
+        </div>
+
+        <button type="submit" class="submit-btn">登 录</button>
+    </form>
+</div>
+
+</body>
+</html>

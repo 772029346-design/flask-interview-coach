@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0a1a2f">
+    <title>面试智答 · AI 面试辅导</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="app-shell">
+
+    <!-- 顶部品牌栏 -->
+    <header class="app-header">
+        <div class="brand">
+            <span class="brand-mark" aria-hidden="true">AI</span>
+            <div class="brand-text">
+                <h1 class="brand-name">面试智答</h1>
+                <p class="brand-sub">AI Interview Coach</p>
+            </div>
+        </div>
+
+        <div class="header-right">
+            <span class="status-pill">
+                <span class="status-dot" aria-hidden="true"></span>专业模式
+            </span>
+
+            {% if username %}
+            <div class="user-area">
+                <span class="user-name" title="当前登录用户">{{ username }}</span>
+                <a class="logout-link" href="{{ url_for('logout') }}">退出登录</a>
+            </div>
+            {% endif %}
+        </div>
+    </header>
+
+    <!-- 上半部分：问答展示区 -->
+    <main class="workspace" id="workspace">
+        <div class="canvas">
+            {% if result %}
+            <article class="answer-card">
+                <div class="answer-meta">
+                    <span class="answer-badge">AI 分析报告</span>
+                    <span class="answer-note">Structured by DeepSeek</span>
+                </div>
+                <div class="answer-body" id="answerBody">
+                    <p class="answer-raw" id="answerRaw">{{ result }}</p>
+                </div>
+            </article>
+            {% else %}
+            <section class="empty-state">
+                <div class="empty-mark" aria-hidden="true">AI</div>
+                <p class="empty-kicker">Interview Preparation</p>
+                <h2 class="empty-title">开始一次专业的面试演练</h2>
+                <p class="empty-desc">
+                    以资深 HR 的视角拆解问题，给出结构化回答、知识要点与应对思路。
+                    输入你的问题，或从下方示例中快速开始。
+                </p>
+                <div class="suggestions">
+                    <button class="suggestion" type="button" data-question="请做一段简洁的自我介绍，突出我的核心竞争力。">请介绍一下你自己</button>
+                    <button class="suggestion" type="button" data-question="面试官问“你最大的缺点是什么”，我该如何回答？">你最大的缺点是什么</button>
+                    <button class="suggestion" type="button" data-question="当面试官问“为什么想离开上一家公司”，怎样回答既诚实又得体？">为什么离开上一家公司</button>
+                    <button class="suggestion" type="button" data-question="如何专业地回应面试中的薪资期望问题？">如何谈薪资期望</button>
+                </div>
+            </section>
+            {% endif %}
+        </div>
+    </main>
+
+    <!-- 下半部分：输入区 -->
+    <footer class="composer-area">
+        <form class="composer" action="/answer" method="post" id="askForm">
+            <label class="visually-hidden" for="question">问题</label>
+            <textarea
+                name="question"
+                id="question"
+                rows="3"
+                placeholder="请输入您的面试问题，例如：如何回答“你为什么适合这个岗位”？"
+                required></textarea>
+            <div class="composer-bar">
+                <span class="composer-hint">
+                    <kbd>Ctrl</kbd> / <kbd>⌘</kbd> + <kbd>Enter</kbd> 快速提交
+                </span>
+                <button type="submit" class="send-btn" id="sendBtn">
+                    <span class="send-label">提交问题</span>
+                    <svg class="send-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                        <path d="M4 10h11M11 5l5 5-5 5" stroke="currentColor" stroke-width="1.7"
+                              stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </button>
+            </div>
+        </form>
+        <p class="composer-note">AI 生成内容仅供参考，请结合实际场景与个人经历使用</p>
+    </footer>
+
+</div>
+
+<script>
+(function () {
+    "use strict";
+
+    /* ---------- 输入框：自动增高 / 快捷键 / 提交状态 ---------- */
+    var form = document.getElementById("askForm");
+    var textarea = document.getElementById("question");
+    var sendBtn = document.getElementById("sendBtn");
+    var sendLabel = sendBtn ? sendBtn.querySelector(".send-label") : null;
+
+    if (textarea) {
+        var autoGrow = function () {
+            textarea.style.height = "auto";
+            textarea.style.height = Math.min(textarea.scrollHeight, 220) + "px";
+        };
+        textarea.addEventListener("input", autoGrow);
+
+        textarea.addEventListener("keydown", function (event) {
+            if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+                event.preventDefault();
+                if (form) form.requestSubmit();
+            }
+        });
+    }
+
+    if (form) {
+        form.addEventListener("submit", function (event) {
+            if (textarea && !textarea.value.trim()) {
+                event.preventDefault();
+                textarea.focus();
+                return;
+            }
+            if (sendBtn) {
+                sendBtn.disabled = true;
+                sendBtn.classList.add("is-loading");
+            }
+            if (sendLabel) sendLabel.textContent = "正在生成…";
+        });
+    }
+
+    /* ---------- 示例问题：一键填入 ---------- */
+    var suggestions = document.querySelectorAll("[data-question]");
+    Array.prototype.forEach.call(suggestions, function (btn) {
+        btn.addEventListener("click", function () {
+            if (!textarea) return;
+            textarea.value = btn.getAttribute("data-question") || "";
+            textarea.focus();
+            textarea.dispatchEvent(new Event("input"));
+        });
+    });
+
+    /* ---------- 把 AI 回答拆成四个专业板块 ---------- */
+    var LABEL_META = {
+        "HR想知道什么": { title: "需求提炼", tag: "HR 想知道什么" },
+        "面试回答":     { title: "面试回答", tag: "参考话术" },
+        "涉及知识":     { title: "涉及知识", tag: "考察要点" },
+        "技巧思路":     { title: "技巧思路", tag: "应答策略" }
+    };
+
+    function splitSections(text) {
+        var re = /(HR想知道什么|面试回答|涉及知识|技巧思路)\s*[:：]/g;
+        var marks = [];
+        var seen = {};
+        var match;
+        while ((match = re.exec(text)) !== null) {
+            var label = match[1];
+            if (seen[label]) continue;
+            seen[label] = true;
+            marks.push({ label: label, start: match.index, contentStart: re.lastIndex });
+        }
+        if (marks.length < 2) return null;
+
+        var sections = marks.map(function (mark, i) {
+            var end = (i + 1 < marks.length) ? marks[i + 1].start : text.length;
+            return { label: mark.label, content: text.slice(mark.contentStart, end).trim() };
+        });
+        var lead = text.slice(0, marks[0].start).trim();
+        return { sections: sections, lead: lead };
+    }
+
+    var body = document.getElementById("answerBody");
+    var raw = document.getElementById("answerRaw");
+    if (body && raw) {
+        var parsed = splitSections(raw.textContent || "");
+        var hasContent = parsed && parsed.sections.some(function (s) { return s.content; });
+
+        if (hasContent) {
+            body.textContent = "";
+
+            if (parsed.lead) {
+                var leadEl = document.createElement("p");
+                leadEl.className = "answer-lead";
+                leadEl.textContent = parsed.lead;
+                body.appendChild(leadEl);
+            }
+
+            parsed.sections.filter(function (s) { return s.content; }).forEach(function (section, i) {
+                var meta = LABEL_META[section.label] || { title: section.label, tag: "" };
+
+                var wrap = document.createElement("section");
+                wrap.className = "answer-section";
+
+                var head = document.createElement("div");
+                head.className = "section-head";
+
+                var index = document.createElement("span");
+                index.className = "section-index";
+                index.textContent = String(i + 1).padStart(2, "0");
+
+                var title = document.createElement("h3");
+                title.className = "section-title";
+                title.textContent = meta.title;
+
+                head.appendChild(index);
+                head.appendChild(title);
+
+                if (meta.tag) {
+                    var tag = document.createElement("span");
+                    tag.className = "section-tag";
+                    tag.textContent = meta.tag;
+                    head.appendChild(tag);
+                }
+
+                var content = document.createElement("p");
+                content.className = "section-text";
+                content.textContent = section.content;
+
+                wrap.appendChild(head);
+                wrap.appendChild(content);
+                body.appendChild(wrap);
+            });
+
+            raw.remove();
+        }
+    }
+})();
+</script>
+</body>
+</html>
