@@ -16,7 +16,8 @@ h = {
 def getLlm(question, prompt):
     # 5. 构建请求体参数
     datas = {
-        "model": "deepseek-chat",
+        "model": "deepseek-flash",
+        "thinking": {"type": "disabled"},
         "temperature": 0.2,
         "max_tokens": 1024,
         "stream": False,
